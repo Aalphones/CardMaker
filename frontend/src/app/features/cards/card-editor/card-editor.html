@@ -199,18 +199,6 @@
       }
     }
 
-    <div class="field">
-      <label for="card-group">Kartengruppe</label>
-      <select id="card-group" class="input" (change)="onCardGroupChange($event)">
-        <option value="" [selected]="form.controls.cardGroupId.value === null">Keine</option>
-        @for (group of cardGroups.all(); track group.id) {
-          <option [value]="group.id" [selected]="group.id === form.controls.cardGroupId.value">
-            {{ group.name }}
-          </option>
-        }
-      </select>
-    </div>
-
     <div class="card-editor__actions">
       <a class="btn btn--secondary" routerLink="/cards">Abbrechen</a>
       <div class="card-editor__label-row card-editor__download--in-actions">

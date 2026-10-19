@@ -9,7 +9,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { CardRenderSource } from '../../../shared/canvas/card-render-source.service';
@@ -20,8 +20,6 @@ import { ConfirmDialog } from '../../../shared/components/confirm-dialog/confirm
 import { cardFileName } from '../../../shared/services/card-file-name';
 import { downloadBlob } from '../../../shared/services/download-file';
 import { Notification } from '../../../shared/services/notification';
-import { CardGroup } from '../../../store/card-groups/card-groups.actions';
-import { CardGroupsFacade } from '../../../store/card-groups/card-groups.facade';
 import { CardSummary } from '../../../store/cards/cards.actions';
 import { CardsFacade } from '../../../store/cards/cards.facade';
 import {
@@ -33,12 +31,12 @@ import { TemplatesFacade } from '../../../store/templates/templates.facade';
 
 const DOWNLOAD_FAILED_MESSAGE = 'Das Bild konnte nicht erzeugt werden.';
 
-type GroupFilter = 'all' | 'none' | number;
-type SortMode = 'recent' | 'name' | 'group';
+type TemplateFilter = 'all' | number;
+type SortMode = 'recent' | 'name' | 'template';
 type ViewMode = 'grid' | 'table';
 
-interface GroupChip {
-  id: GroupFilter;
+interface TemplateChip {
+  id: TemplateFilter;
   label: string;
   count: number;
 }
@@ -58,78 +56,56 @@ export class CardsList {
   private readonly cardRenderSource = inject(CardRenderSource);
   private readonly cardRenderer = inject(CardRenderer);
   private readonly notification = inject(Notification);
-  private readonly route = inject(ActivatedRoute);
   protected readonly cards = inject(CardsFacade);
-  protected readonly cardGroups = inject(CardGroupsFacade);
   protected readonly templates = inject(TemplatesFacade);
   protected readonly printProject = inject(PrintProjectFacade);
   protected readonly printMaxQuantity = PRINT_ITEM_MAX_QUANTITY;
 
   protected readonly searchTerm = signal('');
-  protected readonly templateFilter = signal<number | 'all'>('all');
-  protected readonly groupFilter = signal<GroupFilter>('all');
+  protected readonly templateFilter = signal<TemplateFilter>('all');
   protected readonly sortMode = signal<SortMode>('recent');
   protected readonly view = signal<ViewMode>('grid');
 
   /** Karten, deren Bild gerade erzeugt wird — pro Karte, damit ein Export nicht die ganze Liste sperrt. */
   private readonly downloadingCardIds = signal<ReadonlySet<number>>(new Set());
 
-  /** Von Suche und Template gefiltert, aber noch nicht vom Gruppen-Chip — die Chips zählen darauf. */
-  private readonly searchAndTemplateFiltered = computed(() => {
+  /** Nur von der Suche gefiltert — die Chips zählen darauf, sonst sprängen die Zahlen mit dem Template-Filter. */
+  private readonly searchFiltered = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
-    const templateId = this.templateFilter();
     const items = this.cards.summaries();
 
-    return items.filter((item: CardSummary) => {
-      const matchesSearch = term === '' || item.name.toLowerCase().includes(term);
-      const matchesTemplate = templateId === 'all' || item.templateId === templateId;
-      return matchesSearch && matchesTemplate;
-    });
+    return items.filter((item: CardSummary) => term === '' || item.name.toLowerCase().includes(term));
   });
 
-  protected readonly groupChips = computed<GroupChip[]>(() => {
-    const items = this.searchAndTemplateFiltered();
-    const groups = this.cardGroups.all();
-    const withoutGroup = items.filter((item: CardSummary) => item.cardGroupId === null).length;
+  protected readonly templateChips = computed<TemplateChip[]>(() => {
+    const items = this.searchFiltered();
+    const activeId = this.templateFilter();
+    const usedTemplateChips: TemplateChip[] = [];
 
-    return [
-      { id: 'all', label: 'Alle', count: items.length },
-      ...groups.map((group: CardGroup) => ({
-        id: group.id,
-        label: group.name,
-        count: items.filter((item: CardSummary) => item.cardGroupId === group.id).length,
-      })),
-      { id: 'none', label: 'Ohne Gruppe', count: withoutGroup },
-    ];
+    for (const template of this.templates.summaries()) {
+      const count = items.filter((item: CardSummary) => item.templateId === template.id).length;
+
+      if (count > 0 || template.id === activeId) {
+        usedTemplateChips.push({ id: template.id, label: template.name, count });
+      }
+    }
+
+    return [{ id: 'all', label: 'Alle', count: items.length }, ...usedTemplateChips];
   });
 
   protected readonly filteredItems = computed(() => {
-    const groupFilter = this.groupFilter();
-    const items = this.searchAndTemplateFiltered().filter((item: CardSummary) => {
-      if (groupFilter === 'all') {
-        return true;
-      }
-      if (groupFilter === 'none') {
-        return item.cardGroupId === null;
-      }
-      return item.cardGroupId === groupFilter;
-    });
+    const templateId = this.templateFilter();
+    const items = this.searchFiltered().filter(
+      (item: CardSummary) => templateId === 'all' || item.templateId === templateId,
+    );
 
     return this.sortItems(items);
   });
 
   constructor() {
     this.cards.ensureLoaded();
-    this.cardGroups.ensureLoaded();
     this.templates.ensureLoaded();
     this.printProject.ensureLoaded();
-
-    const groupParam = this.route.snapshot.queryParamMap.get('group');
-    const groupId = groupParam === null ? NaN : Number(groupParam);
-
-    if (Number.isInteger(groupId)) {
-      this.groupFilter.set(groupId);
-    }
 
     effect(() => {
       for (const item of this.cards.summaries()) {
@@ -144,17 +120,12 @@ export class CardsList {
     this.searchTerm.set((event.target as HTMLInputElement).value);
   }
 
-  onTemplateFilterChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    this.templateFilter.set(value === 'all' ? 'all' : Number(value));
-  }
-
   onSortChange(event: Event): void {
     this.sortMode.set((event.target as HTMLSelectElement).value as SortMode);
   }
 
-  selectGroupChip(id: GroupFilter): void {
-    this.groupFilter.set(id);
+  selectTemplateChip(id: TemplateFilter): void {
+    this.templateFilter.set(id);
   }
 
   toggleView(): void {
@@ -264,8 +235,12 @@ export class CardsList {
       case 'name':
         sorted.sort((a: CardSummary, b: CardSummary) => a.name.localeCompare(b.name, 'de'));
         break;
-      case 'group':
-        sorted.sort((a: CardSummary, b: CardSummary) => this.compareByGroup(a, b));
+      case 'template':
+        sorted.sort(
+          (a: CardSummary, b: CardSummary) =>
+            a.templateName.localeCompare(b.templateName, 'de') ||
+            b.updatedAt.localeCompare(a.updatedAt),
+        );
         break;
       case 'recent':
       default:
@@ -274,20 +249,5 @@ export class CardsList {
     }
 
     return sorted;
-  }
-
-  /** Karten ohne Gruppe ans Ende, sonst nach Gruppennamen. */
-  private compareByGroup(a: CardSummary, b: CardSummary): number {
-    if (a.cardGroupId === null && b.cardGroupId === null) {
-      return 0;
-    }
-    if (a.cardGroupId === null) {
-      return 1;
-    }
-    if (b.cardGroupId === null) {
-      return -1;
-    }
-
-    return (a.cardGroupName ?? '').localeCompare(b.cardGroupName ?? '', 'de');
   }
 }

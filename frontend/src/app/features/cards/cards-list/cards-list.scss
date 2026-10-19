@@ -58,11 +58,6 @@
     max-width: 100%;
   }
 
-  &__filter-template {
-    width: 14rem;
-    max-width: 100%;
-  }
-
   &__filter-sort {
     width: 12rem;
     max-width: 100%;
@@ -226,7 +221,6 @@
     }
 
     &__filter-search,
-    &__filter-template,
     &__filter-sort {
       width: 100%;
     }

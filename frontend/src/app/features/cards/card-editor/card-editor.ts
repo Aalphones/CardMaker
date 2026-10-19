@@ -50,7 +50,6 @@ import { downloadBlob } from '../../../shared/services/download-file';
 import { Notification } from '../../../shared/services/notification';
 import { Asset } from '../../../store/assets/assets.actions';
 import { AssetsFacade } from '../../../store/assets/assets.facade';
-import { CardGroupsFacade } from '../../../store/card-groups/card-groups.facade';
 import { Card, CardInput, CardTextOverride } from '../../../store/cards/cards.actions';
 import { CardsFacade } from '../../../store/cards/cards.facade';
 import { TemplatesFacade } from '../../../store/templates/templates.facade';
@@ -139,7 +138,6 @@ export class CardEditor implements ComponentWithUnsavedChanges {
   private readonly notification = inject(Notification);
   protected readonly cards = inject(CardsFacade);
   protected readonly templates = inject(TemplatesFacade);
-  protected readonly cardGroups = inject(CardGroupsFacade);
   protected readonly assets = inject(AssetsFacade);
 
   protected readonly flagOptions: readonly { value: OverrideFlag; label: string }[] = [
@@ -221,7 +219,6 @@ export class CardEditor implements ComponentWithUnsavedChanges {
 
   protected readonly form = this.formBuilder.group({
     name: this.formBuilder.control('', [Validators.required, Validators.maxLength(191)]),
-    cardGroupId: this.formBuilder.control<number | null>(null),
     values: this.valueControls,
     icons: this.iconControls,
     overrides: this.overrideControls,
@@ -337,7 +334,6 @@ export class CardEditor implements ComponentWithUnsavedChanges {
   constructor() {
     this.cards.ensureLoaded();
     this.templates.ensureLoaded();
-    this.cardGroups.ensureLoaded();
     this.assets.ensureLoaded();
 
     const id = this.cardId();
@@ -596,12 +592,6 @@ export class CardEditor implements ComponentWithUnsavedChanges {
     this.templateChanged.set(true);
   }
 
-  protected onCardGroupChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    this.form.controls.cardGroupId.setValue(value === '' ? null : Number(value));
-    this.form.controls.cardGroupId.markAsDirty();
-  }
-
   protected onImageAreaActivated(layerId: string | null): void {
     this.activeImageLayerId.set(layerId);
   }
@@ -855,7 +845,7 @@ export class CardEditor implements ComponentWithUnsavedChanges {
     }
 
     this.loadedCardId = card.id;
-    this.form.patchValue({ name: card.name, cardGroupId: card.cardGroupId });
+    this.form.patchValue({ name: card.name });
     this.draftValues.set({ ...card.values });
     this.draftIconChoices.set({ ...card.iconChoices });
     this.draftOverrides.set({ ...card.textOverrides });
@@ -967,7 +957,6 @@ export class CardEditor implements ComponentWithUnsavedChanges {
     return {
       name: name === '' ? NEW_CARD_FALLBACK_NAME : name,
       templateId,
-      cardGroupId: this.form.controls.cardGroupId.value,
       values: this.draftValues(),
       iconChoices: this.draftIconChoices(),
       textOverrides: this.draftOverrides(),

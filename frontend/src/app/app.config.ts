@@ -20,8 +20,6 @@ import { AssetsEffects } from './store/assets/assets.effects';
 import { AuthActions } from './store/auth/auth.actions';
 import { authFeature } from './store/auth/auth.feature';
 import { AuthEffects } from './store/auth/auth.effects';
-import { cardGroupsFeature } from './store/card-groups/card-groups.feature';
-import { CardGroupsEffects } from './store/card-groups/card-groups.effects';
 import { cardsFeature } from './store/cards/cards.feature';
 import { CardsEffects } from './store/cards/cards.effects';
 import { fontsFeature } from './store/fonts/fonts.feature';
@@ -48,7 +46,6 @@ export const appConfig: ApplicationConfig = {
     provideStore(),
     provideState(authFeature),
     provideState(tokensFeature),
-    provideState(cardGroupsFeature),
     provideState(cardsFeature),
     provideState(templatesFeature),
     provideState(assetsFeature),
@@ -57,7 +54,6 @@ export const appConfig: ApplicationConfig = {
     provideEffects(
       AuthEffects,
       TokensEffects,
-      CardGroupsEffects,
       CardsEffects,
       TemplatesEffects,
       AssetsEffects,

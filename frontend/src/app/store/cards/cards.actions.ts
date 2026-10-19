@@ -34,8 +34,6 @@ export interface CardSummary {
   name: string;
   templateId: number;
   templateName: string;
-  cardGroupId: number | null;
-  cardGroupName: string | null;
   previewUpdatedAt: string | null;
   updatedAt: string;
 }
@@ -44,7 +42,6 @@ export interface Card {
   id: number;
   name: string;
   templateId: number;
-  cardGroupId: number | null;
   values: Record<string, string>;
   iconChoices: Record<string, number>;
   textOverrides: Record<string, CardTextOverride>;
@@ -57,7 +54,6 @@ export interface Card {
 export interface CardInput {
   name: string;
   templateId: number;
-  cardGroupId: number | null;
   values: Record<string, string>;
   iconChoices: Record<string, number>;
   textOverrides: Record<string, CardTextOverride>;
@@ -77,7 +73,7 @@ export const CardsActions = createActionGroup({
   events: {
     Load: emptyProps(),
     // Holt die Liste ohne den `loaded`-Riegel — nach jeder Änderung nötig, weil die
-    // Kurzfassung Template- und Gruppennamen enthält, die keine Antwort einer
+    // Kurzfassung den Templatenamen enthält, den keine Antwort einer
     // Karten-Änderung mitliefert.
     Refresh: emptyProps(),
     'Load Success': props<{ items: CardSummary[] }>(),

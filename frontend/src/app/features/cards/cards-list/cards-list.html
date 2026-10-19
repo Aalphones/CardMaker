@@ -51,32 +51,24 @@
           placeholder="Kartenname …"
         />
       </div>
-      <div class="field cards-list__filter-template">
-        <label for="cards-template-filter">Template</label>
-        <select id="cards-template-filter" class="input" (change)="onTemplateFilterChange($event)">
-          <option value="all">Alle Templates</option>
-          @for (template of templates.summaries(); track template.id) {
-            <option [value]="template.id">{{ template.name }}</option>
-          }
-        </select>
-      </div>
       <div class="field cards-list__filter-sort">
         <label for="cards-sort">Sortierung</label>
         <select id="cards-sort" class="input" (change)="onSortChange($event)">
           <option value="recent">Zuletzt geändert</option>
           <option value="name">Name A–Z</option>
-          <option value="group">Kartengruppe</option>
+          <option value="template">Template</option>
         </select>
       </div>
     </div>
 
     <div class="cards-list__chips">
-      @for (chip of groupChips(); track chip.id) {
+      @for (chip of templateChips(); track chip.id) {
         <button
           type="button"
           class="cards-list__chip"
-          [class.cards-list__chip--active]="groupFilter() === chip.id"
-          (click)="selectGroupChip(chip.id)"
+          [class.cards-list__chip--active]="templateFilter() === chip.id"
+          [attr.aria-pressed]="templateFilter() === chip.id"
+          (click)="selectTemplateChip(chip.id)"
         >
           {{ chip.label }}
           <span class="cards-list__chip-count">{{ chip.count }}</span>
@@ -99,9 +91,7 @@
                 }
               </div>
               <h2 class="card__title">{{ item.name }}</h2>
-              <p class="card__meta">
-                {{ item.cardGroupName ?? 'Ohne Gruppe' }} · {{ item.templateName }}
-              </p>
+              <p class="card__meta">{{ item.templateName }}</p>
             </a>
             <div class="cards-list__card-footer">
               <div class="cards-list__card-actions">
@@ -272,7 +262,6 @@
         <thead>
           <tr>
             <th>Karte</th>
-            <th>Kartengruppe</th>
             <th>Template</th>
             <th>Geändert</th>
             <th>Aktionen</th>
@@ -284,7 +273,6 @@
               <td>
                 <a [routerLink]="['/cards', item.id]">{{ item.name }}</a>
               </td>
-              <td data-label="Kartengruppe">{{ item.cardGroupName ?? '—' }}</td>
               <td data-label="Template">{{ item.templateName }}</td>
               <td data-label="Geändert">{{ item.updatedAt | date: 'medium' }}</td>
               <td class="cards-list__table-actions">
@@ -318,7 +306,7 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="5" class="cards-list__no-results">
+              <td colspan="4" class="cards-list__no-results">
                 Keine Karte passt zu Suche und Filter.
               </td>
             </tr>

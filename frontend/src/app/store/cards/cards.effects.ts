@@ -40,7 +40,7 @@ export class CardsEffects {
   });
 
   /**
-   * Die Kurzfassung trägt Template- und Gruppennamen, die keine Antwort einer
+   * Die Kurzfassung trägt den Templatenamen, den keine Antwort einer
    * Karten-Änderung mitliefert — die Liste wird deshalb nach jeder Änderung neu geholt
    * statt aus der geänderten Karte zusammengesetzt. Löschen kommt ohne aus: dort fällt
    * nur eine Zeile weg, das erledigt der Reducer.
