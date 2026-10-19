@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Controllers\AssetController;
 use App\Controllers\AuthController;
 use App\Controllers\CardController;
-use App\Controllers\CardGroupController;
 use App\Controllers\CardImageController;
 use App\Controllers\CardPreviewController;
 use App\Controllers\FontController;
@@ -24,7 +23,6 @@ use App\Middleware\Auth;
 use App\Middleware\Cors;
 use App\Repositories\AccessTokenRepository;
 use App\Repositories\AssetRepository;
-use App\Repositories\CardGroupRepository;
 use App\Repositories\CardImageRepository;
 use App\Repositories\CardRepository;
 use App\Repositories\FontRepository;
@@ -35,7 +33,6 @@ use App\Repositories\UserRepository;
 use App\Services\AccessTokenService;
 use App\Services\AssetService;
 use App\Services\AuthService;
-use App\Services\CardGroupService;
 use App\Services\CardImageService;
 use App\Services\CardPreviewService;
 use App\Services\CardService;
@@ -140,7 +137,6 @@ if ($request->path() !== '/api/health' && !$database instanceof PDO) {
 
 $authService = null;
 $accessTokenService = null;
-$cardGroupService = null;
 $assetService = null;
 $fontService = null;
 $templateService = null;
@@ -171,11 +167,9 @@ if ($database instanceof PDO) {
     $assetRepository = new AssetRepository($database);
     $templateRepository = new TemplateRepository($database);
     $fontRepository = new FontRepository($database);
-    $cardGroupRepository = new CardGroupRepository($database);
     $cardRepository = new CardRepository($database);
     $cardImageRepository = new CardImageRepository($database);
 
-    $cardGroupService = new CardGroupService($cardGroupRepository, $cardRepository);
     $assetService = new AssetService(
         $assetRepository,
         $templateRepository,
@@ -210,7 +204,6 @@ if ($database instanceof PDO) {
     $cardService = new CardService(
         $cardRepository,
         $templateRepository,
-        $cardGroupRepository,
         $assetRepository,
         $cardImageService,
         $cardPreviewService
@@ -249,11 +242,6 @@ $dispatcher = FastRoute\simpleDispatcher(static function (RouteCollector $routes
     $routes->addRoute('GET', '/api/tokens', [TokenController::class, 'index']);
     $routes->addRoute('POST', '/api/tokens', [TokenController::class, 'create']);
     $routes->addRoute('DELETE', '/api/tokens/{id:\d+}', [TokenController::class, 'destroy']);
-    $routes->addRoute('GET', '/api/card-groups', [CardGroupController::class, 'index']);
-    $routes->addRoute('POST', '/api/card-groups', [CardGroupController::class, 'create']);
-    $routes->addRoute('GET', '/api/card-groups/{id:\d+}', [CardGroupController::class, 'show']);
-    $routes->addRoute('PATCH', '/api/card-groups/{id:\d+}', [CardGroupController::class, 'update']);
-    $routes->addRoute('DELETE', '/api/card-groups/{id:\d+}', [CardGroupController::class, 'destroy']);
     $routes->addRoute('GET', '/api/assets', [AssetController::class, 'index']);
     $routes->addRoute('POST', '/api/assets', [AssetController::class, 'create']);
     $routes->addRoute('GET', '/api/assets/{id:\d+}/file', [AssetController::class, 'file']);
@@ -315,7 +303,6 @@ $makeController = static function (string $controllerClass) use (
     $logger,
     $authService,
     $accessTokenService,
-    $cardGroupService,
     $assetService,
     $fontService,
     $templateService,
@@ -339,7 +326,6 @@ $makeController = static function (string $controllerClass) use (
         SetupController::class => new SetupController($request, $authService),
         AuthController::class => new AuthController($request, $authService),
         TokenController::class => new TokenController($request, $accessTokenService),
-        CardGroupController::class => new CardGroupController($request, $cardGroupService),
         AssetController::class => new AssetController($request, $assetService),
         FontController::class => new FontController($request, $fontService),
         TemplateController::class => new TemplateController($request, $templateService),

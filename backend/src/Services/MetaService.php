@@ -6,7 +6,6 @@ namespace App\Services;
 
 use App\Repositories\FontRepository;
 use App\Validators\AssetValidator;
-use App\Validators\CardGroupValidator;
 use App\Validators\CardImageValidator;
 use App\Validators\CardValidator;
 use App\Validators\LayerValidator;
@@ -77,10 +76,6 @@ final class MetaService
                     'scaleMin' => CardImageValidator::SCALE_MIN,
                     'scaleMax' => CardImageValidator::SCALE_MAX,
                 ],
-            ],
-            'cardGroups' => [
-                'nameMaxLength' => CardGroupValidator::NAME_MAX_LENGTH,
-                'descriptionMaxLength' => CardGroupValidator::DESCRIPTION_MAX_LENGTH,
             ],
             'assets' => [
                 'kinds' => AssetValidator::KINDS,

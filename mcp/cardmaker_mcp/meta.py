@@ -33,22 +33,6 @@ def compile_pattern(pattern: str) -> re.Pattern[str]:
     return re.compile(pattern)
 
 
-def validate_card_group_payload(meta: dict, payload: dict[str, Any]) -> None:
-    """Namens- und Beschreibungslänge prüfen. Wirft `ValueError` mit Klartext."""
-    rules = meta.get("cardGroups", {})
-
-    _check_name(payload, rules.get("nameMaxLength"), "Kartengruppe")
-
-    description = payload.get("description")
-    max_length = rules.get("descriptionMaxLength")
-
-    if isinstance(description, str) and isinstance(max_length, int) and len(description) > max_length:
-        raise ValueError(
-            f"Die Beschreibung ist {len(description)} Zeichen lang, erlaubt sind höchstens "
-            f"{max_length} (Regel aus /api/meta)."
-        )
-
-
 def validate_asset_payload(meta: dict, payload: dict[str, Any]) -> None:
     """Namenslänge eines Bildvorrat-Eintrags prüfen. Wirft `ValueError` mit Klartext."""
     rules = meta.get("assets", {})

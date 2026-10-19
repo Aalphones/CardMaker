@@ -25,18 +25,15 @@ Aufbau in der Landkarte: `docs/code-map.md` → „MCP-Server".
 | Werkzeug | Phase | Zweck |
 |---|---|---|
 | `get_meta` | 2 | Prüfregeln/Enums der laufenden API |
-| `get_state(refresh)` | 2 | Kartengruppen + Templates + Karten (Kurzfassungen) |
+| `get_state(refresh)` | 2 | Templates + Karten (Kurzfassungen) |
 | `find_template(query)` | 3 | Templates nach Namensteil suchen |
-| `find_card(query, template_id, card_group_id)` | 3 | Karten suchen, optional gefiltert |
-| `find_card_group(query)` | 3 | Kartengruppen nach Namensteil suchen |
+| `find_card(query, template_id)` | 3 | Karten suchen, optional nach Template gefiltert |
 | `get_template(template_id)` | 3 | Template vollständig, inklusive Ebenen — nur lesend |
 | `get_card(card_id)` | 3 | Karte vollständig |
 | `describe_card_fields(template_id)` | 3 | Kartenfelder eines Templates: Text, Bild, Icon |
 | `list_assets(kind)` | 3 | Bildvorrat (Rahmen/Icons/Artwork) |
 | `rename_asset(asset_id, name)` | Bildvorrat-Erw. 3 | Bild im Vorrat umbenennen |
-| `create_card_group(name, description)` | 4 | Kartengruppe anlegen |
-| `update_card_group(card_group_id, name, description)` | 4 | Umbenennen/Beschreibung ändern |
-| `create_card(name, template_id, values, card_group_id, icon_choices, text_overrides)` | 4 | Karte anlegen und befüllen |
+| `create_card(name, template_id, values, icon_choices, text_overrides)` | 4 | Karte anlegen und befüllen |
 | `update_card(card_id, …)` | 4 | Karte ändern — nur übergebene Felder |
 | `duplicate_card(card_id)` | 4 | Karte kopieren |
 | `upload_card_image(card_id, layer_id, file_path)` | 5 | Motivbild hochladen/ersetzen |
@@ -48,18 +45,13 @@ Aufbau in der Landkarte: `docs/code-map.md` → „MCP-Server".
 - **Kein `delete_*`** außer `remove_card_image` — das leert nur eine Bildfläche, es entfernt
   kein Datenobjekt, und die Karte bleibt ohne Bild weiterhin vollständig (dasselbe, was der
   Editor mit einem Klick tut). Ein Zugriffstoken kann alles, was der Nutzer kann; ein
-  irrtümliches Löschen einer Karte oder Kartengruppe über einen Assistenten ist unumkehrbar
+  irrtümliches Löschen einer Karte über einen Assistenten ist unumkehrbar
   und nicht der Zweck des Servers. Entfernt wird im Frontend.
 - **Layer-Kennungen sind Zeichenketten**, nicht Zahlen — wie `iconChoices`-Schlüssel folgen
   sie demselben Muster (`layers.fieldKeyPattern` aus `/api/meta`). Ein `layer_id`, der im
   Template der Karte keine Bildfläche ist, wird vor dem Senden abgefangen
   (`server._check_image_layer`) — mit den vorhandenen Bildflächen samt Beschriftung in der
   Fehlermeldung.
-- **Kein Weg, eine Zuordnung zu leeren.** `update_card` kann eine Karte in eine andere
-  Gruppe schieben, aber nicht aus ihrer Gruppe lösen; `update_card_group` kann eine
-  Beschreibung nicht wieder leeren. Grund: ein weggelassenes Argument heißt „unverändert",
-  ein Nullwert bräuchte ein zweites, verwirrendes Sonderzeichen an derselben Stelle.
-  Beides ist in der Oberfläche ein Klick.
 - **Kein Abgleich der Feldschlüssel gegen das Template.** Das Backend gleicht bewusst nicht
   ab (Grundsatz in `docs/routes.md`) — der Server ist deshalb nicht strenger als die App,
   sondern **warnt** nur im Antworttext und nennt die bekannten Schlüssel.
@@ -70,8 +62,7 @@ Alle vier gehören zusammen; fehlt eine, ist der Fehler still:
 
 1. `@invalidates_state` — sonst antworten `find_*`/`get_state` bis zum Prozess-Neustart aus
    veralteten Daten.
-2. **Nutzlast vorher gegen `/api/meta` prüfen** (`meta.validate_card_payload` /
-   `validate_card_group_payload`) — Klartext-Meldung statt eines `422` nach der Fahrt.
+2. **Nutzlast vorher gegen `/api/meta` prüfen** (`meta.validate_card_payload`) — Klartext-Meldung statt eines `422` nach der Fahrt.
 3. **Weggelassene Argumente gehören nicht in die Nutzlast** (`server._payload`). Die
    PATCH-Routen ändern genau die Schlüssel, die im Rumpf stehen — ein Nullwert für ein
    nicht übergebenes Feld löscht Daten.

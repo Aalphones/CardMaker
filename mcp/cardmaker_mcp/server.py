@@ -99,7 +99,7 @@ def get_meta() -> dict:
 @mcp.tool()
 @api_tool
 def get_state(refresh: bool = False) -> dict:
-    """Übersicht über Kartengruppen, Templates und Karten (Kurzfassungen).
+    """Übersicht über Templates und Karten (Kurzfassungen).
 
     Args:
         refresh: Zwischenspeicher übergehen und frisch laden.
@@ -118,34 +118,20 @@ def find_template(query: str) -> list[dict] | str:
 
 @mcp.tool()
 @api_tool
-def find_card(
-    query: str, template_id: int | None = None, card_group_id: int | None = None
-) -> list[dict] | str:
-    """Karten nach Namensteil suchen, optional nach Template oder Kartengruppe gefiltert.
+def find_card(query: str, template_id: int | None = None) -> list[dict] | str:
+    """Karten nach Namensteil suchen, optional nach Template gefiltert.
 
     Args:
         query: Teilzeichenkette im Kartennamen.
         template_id: Nur Karten dieses Templates.
-        card_group_id: Nur Karten dieser Kartengruppe.
     """
     cards = state_cache.load_state(get_client())["cards"]["items"]
     matches = search.search_by_name(cards, query)
 
     if template_id is not None:
         matches = [card for card in matches if card.get("templateId") == template_id]
-    if card_group_id is not None:
-        matches = [card for card in matches if card.get("cardGroupId") == card_group_id]
 
     return matches if matches else search.no_match_message("Karten", query)
-
-
-@mcp.tool()
-@api_tool
-def find_card_group(query: str) -> list[dict] | str:
-    """Kartengruppen nach Namensteil suchen, Groß-/Kleinschreibung egal."""
-    card_groups = state_cache.load_state(get_client())["cardGroups"]["items"]
-    matches = search.search_by_name(card_groups, query)
-    return matches if matches else search.no_match_message("Kartengruppen", query)
 
 
 @mcp.tool()
@@ -202,53 +188,10 @@ def rename_asset(asset_id: int, name: str) -> dict:
 @mcp.tool()
 @api_tool
 @invalidates_state
-def create_card_group(name: str, description: str | None = None) -> dict:
-    """Kartengruppe anlegen.
-
-    Args:
-        name: Anzeigename der Gruppe.
-        description: Freitext, optional.
-    """
-    payload = _payload(name=name, description=description)
-    meta.validate_card_group_payload(state_cache.load_meta(get_client()), payload)
-
-    return _with_hints(get_client().post_card_group(payload), "cardGroup")
-
-
-@mcp.tool()
-@api_tool
-@invalidates_state
-def update_card_group(
-    card_group_id: int, name: str | None = None, description: str | None = None
-) -> dict:
-    """Kartengruppe umbenennen oder ihre Beschreibung ändern.
-
-    Nur übergebene Felder ändern sich. Eine Beschreibung wieder zu leeren, geht hier
-    bewusst nicht — das bleibt der Oberfläche vorbehalten.
-
-    Args:
-        card_group_id: Kennung der Gruppe (`find_card_group`).
-        name: Neuer Name, weglassen heißt unverändert.
-        description: Neue Beschreibung, weglassen heißt unverändert.
-    """
-    payload = _payload(name=name, description=description)
-
-    if not payload:
-        raise ValueError("Nichts zu ändern: weder Name noch Beschreibung übergeben.")
-
-    meta.validate_card_group_payload(state_cache.load_meta(get_client()), payload)
-
-    return _with_hints(get_client().patch_card_group(card_group_id, payload), "cardGroup")
-
-
-@mcp.tool()
-@api_tool
-@invalidates_state
 def create_card(
     name: str,
     template_id: int,
     values: dict[str, str] | None = None,
-    card_group_id: int | None = None,
     icon_choices: dict[str, int] | None = None,
     text_overrides: dict[str, dict] | None = None,
 ) -> dict:
@@ -260,7 +203,6 @@ def create_card(
         name: Name der Karte.
         template_id: Template, auf dem die Karte beruht.
         values: Textfelder als `{"feldschluessel": "Text"}`.
-        card_group_id: Kartengruppe, weglassen heißt „keine".
         icon_choices: Icon-Wahl als `{"ebenenkennung": bildKennung}` (`list_assets`).
         text_overrides: Abweichungen vom Template je Feld, z.B.
             `{"titel": {"fontSize": 42, "color": "#1a2b3c", "bold": true}}`.
@@ -269,7 +211,6 @@ def create_card(
         name=name,
         templateId=template_id,
         values=values,
-        cardGroupId=card_group_id,
         iconChoices=icon_choices,
         textOverrides=text_overrides,
     )
@@ -286,7 +227,6 @@ def update_card(
     card_id: int,
     name: str | None = None,
     values: dict[str, str] | None = None,
-    card_group_id: int | None = None,
     icon_choices: dict[str, int] | None = None,
     text_overrides: dict[str, dict] | None = None,
 ) -> dict:
@@ -294,21 +234,18 @@ def update_card(
 
     Weggelassenes bleibt unangetastet. `values`, `icon_choices` und `text_overrides`
     ersetzen jeweils den **ganzen** Satz: wer ein einzelnes Feld ändern will, holt sich
-    mit `get_card` den aktuellen Stand und schickt ihn samt Änderung zurück. Eine Karte
-    aus ihrer Gruppe zu lösen, geht hier bewusst nicht — das bleibt der Oberfläche.
+    mit `get_card` den aktuellen Stand und schickt ihn samt Änderung zurück.
 
     Args:
         card_id: Kennung der Karte (`find_card`).
         name: Neuer Name, weglassen heißt unverändert.
         values: Vollständiger Satz Textfelder.
-        card_group_id: Andere Kartengruppe.
         icon_choices: Vollständige Icon-Wahl.
         text_overrides: Vollständiger Satz Abweichungen vom Template.
     """
     payload = _payload(
         name=name,
         values=values,
-        cardGroupId=card_group_id,
         iconChoices=icon_choices,
         textOverrides=text_overrides,
     )

@@ -48,5 +48,7 @@ oder **Benutzer** (beim Kartenerstellen eingegeben, gleichwertig ob per Formular
 - Bildverwaltung ist damit **kein eigenständiges Feature von Meilenstein 1 mehr** — ein Bild
   gehört direkt zu einer Karteninstanz und wird erst dort hochgeladen (Meilenstein 3,
   Karteneditor), nicht vorab in einer separaten Bibliothek.
+- *Nachtrag:* Die Kartengruppen sind inzwischen wieder entfallen, das Template ordnet die
+  Karten (ADR-029).
 - Die zwei Eingabewege (Formular, MCP) sind auf Datenebene ununterscheidbar — beide schreiben
   in dieselben Textfeldwerte derselben Karteninstanz.

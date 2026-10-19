@@ -1,5 +1,5 @@
 # STATE
 
-**Aktiver Plan:** (kein aktiver Plan) — zuletzt archiviert: `docs/archive/2026-10/2026-10-14_smartphone-optimierung/`
-**Phase:** —
-**Nächster Schritt:** Smoke-Abnahme durch Sascha (Checkliste in der archivierten Plan-README); Befunde daraus als Folgeplan.
+**Aktiver Plan:** `docs/planning/2026-10-19_kartengruppen-entfernen.md`
+**Phase:** 1/2 — Backend + MCP (complete, committet); Phase 2 — Frontend + Doku (offen)
+**Nächster Schritt:** Phase 2 abarbeiten (Frontend-Karten-Gruppen raus, Template-Chips + Sortierung „Template", Docs). Danach Smoke-Checkliste an Sascha.

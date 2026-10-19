@@ -7,8 +7,8 @@ Dateinamen — eine Registrierungsliste gibt es nicht.
 Durchgängig: `id` ist `INT UNSIGNED AUTO_INCREMENT`, Zeitstempel sind `DATETIME` und werden
 im Anwendungscode gesetzt, Zeichensatz ist `utf8mb4_unicode_ci`, Speicher-Engine InnoDB.
 
-Nach außen werden Spaltennamen zu `camelCase` (`App\Support\WireFormat`) — `card_group_id`
-heißt in der API `cardGroupId`.
+Nach außen werden Spaltennamen zu `camelCase` (`App\Support\WireFormat`) — `template_id`
+heißt in der API `templateId`.
 
 ## `users` (M001)
 
@@ -45,18 +45,6 @@ Widerruf.
 | `name` | VARCHAR(191) | Beschriftung |
 | `token_hash` | CHAR(64) | eindeutig |
 | `created_at` / `last_used_at` | DATETIME / NULL | |
-
-## `card_groups` (M004)
-
-Thematische Zuordnung für Karten. Bewusst ohne `user_id` — Mehrbenutzerbetrieb ist
-Nicht-Ziel.
-
-| Spalte | Typ | Anmerkung |
-|---|---|---|
-| `id` | INT UNSIGNED | Primärschlüssel |
-| `name` | VARCHAR(191) | Index |
-| `description` | TEXT NULL | |
-| `created_at` / `updated_at` | DATETIME | |
 
 ## `assets` (M005, erweitert in M012)
 
@@ -116,7 +104,6 @@ Die drei Sammlungen liegen als Datenblöcke an der Karte statt in Nebentabellen 
 | `id` | INT UNSIGNED | Primärschlüssel |
 | `name` | VARCHAR(191) | Index |
 | `template_id` | INT UNSIGNED | → `templates.id`, `ON DELETE RESTRICT` |
-| `card_group_id` | INT UNSIGNED NULL | → `card_groups.id`, `ON DELETE SET NULL` |
 | `values` | JSON | Feldschlüssel → Text |
 | `icon_choices` | JSON | Ebenen-Id → `assets.id` |
 | `text_overrides` | JSON | Feldschlüssel → `{font_size?, color?, bold?, italic?}` |
@@ -124,9 +111,9 @@ Die drei Sammlungen liegen als Datenblöcke an der Karte statt in Nebentabellen 
 | `preview_updated_at` | DATETIME NULL | `null` = es gibt noch kein Vorschaubild |
 | `created_at` / `updated_at` | DATETIME | |
 
-Zu den Fremdschlüsseln: `RESTRICT` beim Template ist Absicht — ein Template mit Karten darf
-nicht verschwinden, sonst sind die Karten nicht mehr renderbar. Bei der Kartengruppe dagegen
-`SET NULL`, weil sie nur eine Zuordnung ist und kein Teil des Karteninhalts.
+Zum Fremdschlüssel: `RESTRICT` beim Template ist Absicht — ein Template mit Karten darf
+nicht verschwinden, sonst sind die Karten nicht mehr renderbar. Die frühere Kartengruppe
+(`card_groups`, M004, Spalte `cards.card_group_id`) ist mit M013 entfallen (ADR-029).
 
 ⚠️ `values` ist in MySQL ein reserviertes Wort — in jedem SQL mit Backticks schreiben.
 

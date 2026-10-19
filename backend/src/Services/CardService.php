@@ -6,7 +6,6 @@ namespace App\Services;
 
 use App\Http\Response;
 use App\Repositories\AssetRepository;
-use App\Repositories\CardGroupRepository;
 use App\Repositories\CardRepository;
 use App\Repositories\TemplateRepository;
 
@@ -15,7 +14,6 @@ final class CardService
     public function __construct(
         private readonly CardRepository $cards,
         private readonly TemplateRepository $templates,
-        private readonly CardGroupRepository $cardGroups,
         private readonly AssetRepository $assets,
         private readonly CardImageService $cardImages,
         private readonly CardPreviewService $previews
@@ -43,7 +41,6 @@ final class CardService
      * @param array{
      *     name: string,
      *     template_id: int,
-     *     card_group_id: ?int,
      *     values: array<string, string>,
      *     icon_choices: array<string, int>,
      *     text_overrides: array<string, array<string, mixed>>
@@ -53,7 +50,6 @@ final class CardService
     public function create(array $data): array
     {
         $this->guardTemplateExists($data['template_id']);
-        $this->guardCardGroupExists($data['card_group_id']);
         $this->guardIconAssetsExist($data['icon_choices']);
 
         return $this->withImages(CardRepository::format($this->cards->create($data)));
@@ -63,7 +59,6 @@ final class CardService
      * @param array{
      *     name?: string,
      *     template_id?: int,
-     *     card_group_id?: ?int,
      *     values?: array<string, string>,
      *     icon_choices?: array<string, int>,
      *     text_overrides?: array<string, array<string, mixed>>
@@ -74,10 +69,6 @@ final class CardService
     {
         if (array_key_exists('template_id', $data)) {
             $this->guardTemplateExists($data['template_id']);
-        }
-
-        if (array_key_exists('card_group_id', $data)) {
-            $this->guardCardGroupExists($data['card_group_id']);
         }
 
         if (array_key_exists('icon_choices', $data)) {
@@ -118,7 +109,6 @@ final class CardService
         $created = $this->cards->create([
             'name' => $original['name'] . ' (Kopie)',
             'template_id' => $original['templateId'],
-            'card_group_id' => $original['cardGroupId'],
             'values' => $original['values'],
             'icon_choices' => $original['iconChoices'],
             'text_overrides' => $this->toSnakeTextOverrides($original['textOverrides']),
@@ -152,22 +142,6 @@ final class CardService
                 'Die Angaben sind unvollständig oder falsch.',
                 422,
                 ['templateId' => 'Dieses Template gibt es nicht.']
-            );
-        }
-    }
-
-    private function guardCardGroupExists(?int $cardGroupId): void
-    {
-        if ($cardGroupId === null) {
-            return;
-        }
-
-        if ($this->cardGroups->find($cardGroupId) === null) {
-            Response::error(
-                Response::ERROR_VALIDATION_FAILED,
-                'Die Angaben sind unvollständig oder falsch.',
-                422,
-                ['cardGroupId' => 'Diese Kartengruppe gibt es nicht.']
             );
         }
     }

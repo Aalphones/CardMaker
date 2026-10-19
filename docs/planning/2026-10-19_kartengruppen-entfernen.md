@@ -22,15 +22,15 @@ Kartengruppen und Templates ordnen dasselbe: Karten nach „Art". Die Kartengrup
 
 Kontext lesen: `docs/models.md`, `docs/routes.md`, `docs/conventions/php.md`, `docs/conventions/mcp.md`, `backend/src/Migrations/M012ExtendAssetKind.php` (Muster: Klasse mit `up(PDO $pdo)`).
 
-- [ ] `backend/src/Migrations/M013RemoveCardGroups.php`: `ALTER TABLE cards DROP FOREIGN KEY fk_cards_card_group_id`, `DROP INDEX idx_cards_card_group_id`, `DROP COLUMN card_group_id`, dann `DROP TABLE card_groups`. Reihenfolge einhalten (FK zuerst).
-- [ ] Löschen: `Controllers/CardGroupController.php`, `Services/CardGroupService.php`, `Repositories/CardGroupRepository.php`, `Validators/CardGroupValidator.php`.
-- [ ] `public/index.php`: Imports (Z. 8, 27, 38), `$cardGroupService`, Repository/Service-Erzeugung (Z. ~143–178), Übergabe an Card-Service/Controller (Z. ~213, ~318), Routen `/api/card-groups*` (Z. ~252–256), Container-Eintrag `CardGroupController` (Z. ~342) entfernen.
-- [ ] `CardRepository.php`: `card_group_id` aus `COLUMNS`, create/update; `cg.name AS card_group_name` und `LEFT JOIN card_groups` aus dem Select; `countByGroup()`; `cardGroupId`/`cardGroupName` aus beiden Mappings (Summary, Detail).
-- [ ] `CardService.php`: Import/Injektion `CardGroupRepository`, `card_group_id` in create/update/duplicate (Z. ~121), `guardCardGroupExists()`. Konstruktor-Aufruf in `index.php` anpassen.
-- [ ] `CardValidator.php`: `card_group_id` in validate/validateForUpdate, `validatedCardGroupId()`, Doku-Kommentar (Z. 12).
-- [ ] `MetaService.php`: Import + Block `cardGroups` (Z. 81–83). `TemplateValidator.php:31` Kommentar „gleiches Muster wie CardGroupValidator" umformulieren.
-- [ ] MCP: `server.py` — Tools `find_card_group`, `create_card_group`, `update_card_group` löschen; Parameter `card_group_id` aus `find_card`, `create_card`, `update_card` (inkl. Weitergabe `cardGroupId`) und Doku `get_state` (Z. 102); `client.py` — `get_card_groups`, `post_card_group`, `patch_card_group`; `meta.py` — `validate_card_group_payload`; `state_cache.py` — `cardGroups`-Eintrag (Z. 4/30/35); `search.py:3` Kommentar; `mcp/README.md` (Z. 69–72, 83–86, 98).
-- [ ] Docs: `models.md` (Abschnitt `card_groups`, Spalte, SET-NULL-Absatz, Z. 10–11 Beispiel auf anderes Feld ändern, z. B. `template_id` → `templateId`), `routes.md` (Abschnitt Kartengruppen, Meta, Kartenfelder), `conventions/mcp.md` (Z. 28–39, 51, 59, 74), `decisions/025` (Kurzfassung Kartengruppen), ADR-029 neu, ADR-011 Verweis.
+- [x] `backend/src/Migrations/M013RemoveCardGroups.php`: `ALTER TABLE cards DROP FOREIGN KEY fk_cards_card_group_id`, `DROP INDEX idx_cards_card_group_id`, `DROP COLUMN card_group_id`, dann `DROP TABLE card_groups`. Reihenfolge einhalten (FK zuerst).
+- [x] Löschen: `Controllers/CardGroupController.php`, `Services/CardGroupService.php`, `Repositories/CardGroupRepository.php`, `Validators/CardGroupValidator.php`.
+- [x] `public/index.php`: Imports (Z. 8, 27, 38), `$cardGroupService`, Repository/Service-Erzeugung (Z. ~143–178), Übergabe an Card-Service/Controller (Z. ~213, ~318), Routen `/api/card-groups*` (Z. ~252–256), Container-Eintrag `CardGroupController` (Z. ~342) entfernen.
+- [x] `CardRepository.php`: `card_group_id` aus `COLUMNS`, create/update; `cg.name AS card_group_name` und `LEFT JOIN card_groups` aus dem Select; `countByGroup()`; `cardGroupId`/`cardGroupName` aus beiden Mappings (Summary, Detail).
+- [x] `CardService.php`: Import/Injektion `CardGroupRepository`, `card_group_id` in create/update/duplicate (Z. ~121), `guardCardGroupExists()`. Konstruktor-Aufruf in `index.php` anpassen.
+- [x] `CardValidator.php`: `card_group_id` in validate/validateForUpdate, `validatedCardGroupId()`, Doku-Kommentar (Z. 12).
+- [x] `MetaService.php`: Import + Block `cardGroups` (Z. 81–83). `TemplateValidator.php:31` Kommentar „gleiches Muster wie CardGroupValidator" umformulieren.
+- [x] MCP: `server.py` — Tools `find_card_group`, `create_card_group`, `update_card_group` löschen; Parameter `card_group_id` aus `find_card`, `create_card`, `update_card` (inkl. Weitergabe `cardGroupId`) und Doku `get_state` (Z. 102); `client.py` — `get_card_groups`, `post_card_group`, `patch_card_group`; `meta.py` — `validate_card_group_payload`; `state_cache.py` — `cardGroups`-Eintrag (Z. 4/30/35); `search.py:3` Kommentar; `mcp/README.md` (Z. 69–72, 83–86, 98).
+- [x] Docs: `models.md` (Abschnitt `card_groups`, Spalte, SET-NULL-Absatz, Z. 10–11 Beispiel auf anderes Feld ändern, z. B. `template_id` → `templateId`), `routes.md` (Abschnitt Kartengruppen, Meta, Kartenfelder), `conventions/mcp.md` (Z. 28–39, 51, 59, 74), `decisions/025` (Kurzfassung Kartengruppen), ADR-029 neu, ADR-011 Verweis.
 
 AK Phase 1:
 - Migrationslauf auf frischer Kopie der DB läuft durch; `SHOW TABLES` zeigt kein `card_groups`, `cards` hat keine Spalte `card_group_id`.

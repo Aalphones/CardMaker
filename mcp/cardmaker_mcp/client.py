@@ -166,9 +166,6 @@ class Client:
     def get_meta(self) -> dict:
         return self.request("GET", "meta")  # type: ignore[return-value]
 
-    def get_card_groups(self) -> list:
-        return self.request("GET", "card-groups")  # type: ignore[return-value]
-
     def get_templates(self) -> list:
         return self.request("GET", "templates")  # type: ignore[return-value]
 
@@ -183,7 +180,7 @@ class Client:
 
     def get_assets(self, kind: str | None = None) -> dict:
         """Liefert die rohe Backend-Antwort `{"items": [...]}` — Aufrufer ziehen `["items"]`
-        selbst (wie bei `get_card_groups()`/`get_templates()`/`get_cards()`, konsumiert über
+        selbst (wie bei `get_templates()`/`get_cards()`, konsumiert über
         `state_cache.py`)."""
         path = "assets"
         if kind:
@@ -196,14 +193,6 @@ class Client:
     # an seiner Grenze nach snake_case (`Request::body()`). Weggelassene Schlüssel bleiben
     # bei den PATCH-Methoden unangetastet, deshalb bauen die Werkzeuge ihre Nutzlast aus
     # dem, was übergeben wurde — nie aus Nullwerten für Weggelassenes.
-
-    def post_card_group(self, payload: dict) -> dict:
-        return self.request("POST", "card-groups", payload)  # type: ignore[return-value]
-
-    def patch_card_group(self, card_group_id: int, payload: dict) -> dict:
-        return self.request(  # type: ignore[return-value]
-            "PATCH", f"card-groups/{card_group_id}", payload
-        )
 
     def patch_asset(self, asset_id: int, payload: dict) -> dict:
         return self.request("PATCH", f"assets/{asset_id}", payload)  # type: ignore[return-value]

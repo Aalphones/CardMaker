@@ -66,10 +66,9 @@ macOS/Linux: `command` auf `mcp/.venv/bin/python` ändern.
 | Werkzeug | Wofür |
 |---|---|
 | `get_meta` | Die Regeln der laufenden API: Canvas-Maße, Ebenen-Enums, Schriften, Grenzwerte. |
-| `get_state(refresh)` | Übersicht aus Kartengruppen, Templates und Karten (Kurzfassungen). |
+| `get_state(refresh)` | Übersicht aus Templates und Karten (Kurzfassungen). |
 | `find_template(query)` | Templates nach Namensteil suchen (Kurzfassungen). |
-| `find_card(query, template_id, card_group_id)` | Karten suchen, optional nach Template/Kartengruppe gefiltert. |
-| `find_card_group(query)` | Kartengruppen nach Namensteil suchen. |
+| `find_card(query, template_id)` | Karten suchen, optional nach Template gefiltert. |
 | `get_template(template_id)` | Template vollständig, inklusive Ebenen — nur lesend. |
 | `get_card(card_id)` | Karte vollständig: Werte, Icon-Auswahl, Text-Abweichungen, Bilder. |
 | `describe_card_fields(template_id)` | Was an diesem Template pro Karte befüllt wird: Text-, Bild- und Icon-Felder. |
@@ -80,10 +79,8 @@ macOS/Linux: `command` auf `mcp/.venv/bin/python` ändern.
 | Werkzeug | Wofür |
 |---|---|
 | `rename_asset(asset_id, name)` | Bild im Vorrat (Rahmen/Icon/Artwork) umbenennen. |
-| `create_card_group(name, description)` | Kartengruppe anlegen. |
-| `update_card_group(card_group_id, name, description)` | Umbenennen oder Beschreibung ändern. |
-| `create_card(name, template_id, values, card_group_id, icon_choices, text_overrides)` | Karte zu einem Template anlegen und ihre Felder befüllen. |
-| `update_card(card_id, name, values, card_group_id, icon_choices, text_overrides)` | Karte ändern — nur die übergebenen Felder. |
+| `create_card(name, template_id, values, icon_choices, text_overrides)` | Karte zu einem Template anlegen und ihre Felder befüllen. |
+| `update_card(card_id, name, values, icon_choices, text_overrides)` | Karte ändern — nur die übergebenen Felder. |
 | `duplicate_card(card_id)` | Karte kopieren (Name mit „ (Kopie)"). |
 | `upload_card_image(card_id, layer_id, file_path)` | Motivbild hochladen — ersetzt ein vorhandenes Bild derselben Ebene. |
 | `set_card_image_placement(card_id, layer_id, offset_x, offset_y, scale)` | Verschiebung/Maßstab eines Kartenbilds ändern. |
@@ -95,7 +92,7 @@ Drei Dinge, die beim Schreiben gelten:
   gespeichert wurde — das Bild entsteht im Browser, nicht im Backend. Jede Antwort sagt das.
 - **Ganze Sätze:** `values`, `icon_choices` und `text_overrides` ersetzen den kompletten Satz.
   Ein einzelnes Feld ändern heißt: `get_card`, ergänzen, zurückschicken.
-- **Kein Löschen** außer `remove_card_image`: Karten, Gruppen und Zuordnungen werden in der
+- **Kein Löschen** außer `remove_card_image`: Karten und Druckprojekt-Einträge werden in der
   Oberfläche entfernt, nicht hier (Begründung: `docs/conventions/mcp.md`). Eine Bildfläche zu
   leeren ist keine Ausnahme davon — es entfernt kein Datenobjekt.
 

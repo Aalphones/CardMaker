@@ -9,7 +9,7 @@ use Respect\Validation\ValidatorBuilder as v;
 
 /**
  * Prüft nur die Form der Daten (Zeichenketten, Zahlenbereiche, Schlüsselmuster) — ob
- * `template_id`/`card_group_id` wirklich existieren und ob die Bild-Kennungen in
+ * `template_id` wirklich existiert und ob die Bild-Kennungen in
  * `icon_choices` echte Bilder sind, kann diese Klasse ohne Datenbankwissen nicht
  * entscheiden und prüft `CardService`, genau wie bei `TemplateService::update()`.
  */
@@ -42,7 +42,6 @@ final class CardValidator
      * @return array{
      *     name: string,
      *     template_id: int,
-     *     card_group_id: ?int,
      *     values: array<string, string>,
      *     icon_choices: array<string, int>,
      *     text_overrides: array<string, array<string, mixed>>
@@ -54,7 +53,6 @@ final class CardValidator
 
         $name = self::validatedName($body, $fields);
         $templateId = self::validatedTemplateId($body, $fields);
-        $cardGroupId = self::validatedCardGroupId($body, $fields);
         $values = self::validatedValues($body, $fields);
         $iconChoices = self::validatedIconChoices($body, $fields);
         $textOverrides = self::validatedTextOverrides($body, $fields);
@@ -66,7 +64,6 @@ final class CardValidator
         return [
             'name' => $name,
             'template_id' => $templateId ?? 0,
-            'card_group_id' => $cardGroupId,
             'values' => $values,
             'icon_choices' => $iconChoices,
             'text_overrides' => $textOverrides,
@@ -80,7 +77,6 @@ final class CardValidator
      * @return array{
      *     name?: string,
      *     template_id?: int,
-     *     card_group_id?: ?int,
      *     values?: array<string, string>,
      *     icon_choices?: array<string, int>,
      *     text_overrides?: array<string, array<string, mixed>>
@@ -97,10 +93,6 @@ final class CardValidator
 
         if (array_key_exists('template_id', $body)) {
             $result['template_id'] = self::validatedTemplateId($body, $fields) ?? 0;
-        }
-
-        if (array_key_exists('card_group_id', $body)) {
-            $result['card_group_id'] = self::validatedCardGroupId($body, $fields);
         }
 
         if (array_key_exists('values', $body)) {
@@ -141,24 +133,6 @@ final class CardValidator
 
         if (!is_int($value)) {
             $fields['templateId'] = 'Bitte ein Template auswählen.';
-
-            return null;
-        }
-
-        return $value;
-    }
-
-    /** @param array<string, mixed> $body */
-    private static function validatedCardGroupId(array $body, array &$fields): ?int
-    {
-        $value = $body['card_group_id'] ?? null;
-
-        if ($value === null) {
-            return null;
-        }
-
-        if (!is_int($value)) {
-            $fields['cardGroupId'] = 'Bitte eine gültige Kartengruppe angeben oder das Feld leer lassen.';
 
             return null;
         }

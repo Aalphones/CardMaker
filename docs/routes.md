@@ -24,23 +24,13 @@ Positivliste der offenen Pfade (ohne Anmeldung erreichbar): `/api/health`, `/api
 
 ## Auskunft (`/api/meta`)
 
-`GET /api/meta` liefert Canvas-Maße, Ebenen-Enums, Schriftliste, Karten-/Kartengruppen-Grenzwerte,
+`GET /api/meta` liefert Canvas-Maße, Ebenen-Enums, Schriftliste, Karten-Grenzwerte,
 Bild-/Schrift-Uploadgrenzen und die Druckprojekt-Anzahlgrenze in einer Antwort — hinter der
 Anmeldung, mit Zugriffstoken erreichbar. Jeder Wert stammt aus der Prüfklasse, die ihn ohnehin
 durchsetzt (`MetaService` tippt nichts neu ab). Struktur: `docs/planning/2026-08-13_mcp-server/README.md`
 → „Kontrakt: `GET /api/meta`". Zweck: Die Werkzeug-Schemas des lokalen MCP-Servers werden zur
 Laufzeit aus dieser Antwort abgeleitet — ändert sich eine Prüfregel im Backend, zieht der
 MCP-Server ohne Codeänderung nach.
-
-## Kartengruppen (`/api/card-groups`)
-
-| Methode | Pfad | Zweck |
-|---|---|---|
-| GET | `/api/card-groups` | Alle Kartengruppen, je mit `cardCount` |
-| POST | `/api/card-groups` | Anlegen (`cardCount` immer `0`) |
-| GET | `/api/card-groups/{id}` | Einzeln, mit `cardCount` |
-| PATCH | `/api/card-groups/{id}` | Ändern (nur übergebene Felder), mit `cardCount` |
-| DELETE | `/api/card-groups/{id}` | Löschen — Karten der Gruppe verlieren nur die Zuordnung (`ON DELETE SET NULL`) |
 
 ## Bildvorrat (`/api/assets`)
 
@@ -80,7 +70,7 @@ Kontrakt (Typen, Feldregeln): `docs/planning/2026-08-10_karteneditor/README.md`.
 
 | Methode | Pfad | Zweck |
 |---|---|---|
-| GET | `/api/cards` | Kurzfassungen aller Karten (`id, name, templateId, templateName, cardGroupId, cardGroupName, previewUpdatedAt, updatedAt`), für die Liste |
+| GET | `/api/cards` | Kurzfassungen aller Karten (`id, name, templateId, templateName, previewUpdatedAt, updatedAt`), für die Liste |
 | POST | `/api/cards` | Anlegen |
 | GET | `/api/cards/{id}` | Vollständig, inklusive `values`, `iconChoices`, `textOverrides`, `images`, `previewUpdatedAt` |
 | PATCH | `/api/cards/{id}` | Ändern (nur übergebene Felder) |
@@ -104,7 +94,6 @@ Prüfregeln (`CardValidator`, Existenzprüfungen in `CardService`):
 
 - `name`: 1–191 Zeichen, nicht leer
 - `templateId`: muss ein existierendes Template sein
-- `cardGroupId`: `null` oder eine existierende Kartengruppe
 - `values`: Objekt, Schlüssel `^[a-z][a-z0-9_]{0,39}$`, Werte Zeichenketten bis 2000 Zeichen — **nicht** gegen die Template-Feldliste geprüft (siehe Grundsatz unten)
 - `iconChoices`: Objekt, Werte müssen existierende Bild-Kennungen sein
 - `textOverrides`: Objekt, je Eintrag optional `fontSize` (4–200), `color` (`#rrggbb`), `bold`, `italic` — alle vier einzeln weglassbar, weggelassen heißt „so wie im Template"

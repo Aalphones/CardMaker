@@ -1,6 +1,6 @@
 """Teilzeichenketten-Suche über die zwischengespeicherten Kurzfassungen.
 
-Das Backend hat keine Suchroute, und Kartengruppen/Templates/Karten sind kleine Listen
+Das Backend hat keine Suchroute, und Templates und Karten sind kleine Listen
 (ADR-025) — die Suche läuft deshalb hier, nicht als Anfrage.
 """
 from __future__ import annotations

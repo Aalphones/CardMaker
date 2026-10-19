@@ -9,7 +9,7 @@ use PDO;
 
 final class CardRepository
 {
-    private const COLUMNS = 'id, name, template_id, card_group_id, `values`, icon_choices, text_overrides, '
+    private const COLUMNS = 'id, name, template_id, `values`, icon_choices, text_overrides, '
         . 'preview_file_name, preview_updated_at, created_at, updated_at';
 
     public function __construct(private readonly PDO $database)
@@ -20,11 +20,10 @@ final class CardRepository
     public function all(): array
     {
         $statement = $this->database->query(
-            'SELECT c.id, c.name, c.template_id, t.name AS template_name, c.card_group_id, '
-            . 'cg.name AS card_group_name, c.preview_updated_at, c.updated_at '
+            'SELECT c.id, c.name, c.template_id, t.name AS template_name, '
+            . 'c.preview_updated_at, c.updated_at '
             . 'FROM cards c '
             . 'JOIN templates t ON t.id = c.template_id '
-            . 'LEFT JOIN card_groups cg ON cg.id = c.card_group_id '
             . 'ORDER BY c.name ASC'
         );
 
@@ -67,7 +66,6 @@ final class CardRepository
      * @param array{
      *     name: string,
      *     template_id: int,
-     *     card_group_id: ?int,
      *     values: array<string, string>,
      *     icon_choices: array<string, int>,
      *     text_overrides: array<string, array<string, mixed>>
@@ -77,15 +75,14 @@ final class CardRepository
     public function create(array $data): array
     {
         $statement = $this->database->prepare(
-            'INSERT INTO cards (name, template_id, card_group_id, `values`, icon_choices, text_overrides, '
+            'INSERT INTO cards (name, template_id, `values`, icon_choices, text_overrides, '
             . 'created_at, updated_at) '
-            . 'VALUES (:name, :template_id, :card_group_id, :values, :icon_choices, :text_overrides, '
+            . 'VALUES (:name, :template_id, :values, :icon_choices, :text_overrides, '
             . 'UTC_TIMESTAMP(), UTC_TIMESTAMP())'
         );
         $statement->execute([
             'name' => $data['name'],
             'template_id' => $data['template_id'],
-            'card_group_id' => $data['card_group_id'],
             'values' => json_encode($data['values'], JSON_THROW_ON_ERROR),
             'icon_choices' => json_encode($data['icon_choices'], JSON_THROW_ON_ERROR),
             'text_overrides' => json_encode($data['text_overrides'], JSON_THROW_ON_ERROR),
@@ -100,7 +97,6 @@ final class CardRepository
      * @param array{
      *     name?: string,
      *     template_id?: int,
-     *     card_group_id?: ?int,
      *     values?: array<string, string>,
      *     icon_choices?: array<string, int>,
      *     text_overrides?: array<string, array<string, mixed>>
@@ -124,11 +120,6 @@ final class CardRepository
         if (array_key_exists('template_id', $data)) {
             $fields[] = 'template_id = :template_id';
             $params['template_id'] = $data['template_id'];
-        }
-
-        if (array_key_exists('card_group_id', $data)) {
-            $fields[] = 'card_group_id = :card_group_id';
-            $params['card_group_id'] = $data['card_group_id'];
         }
 
         if (array_key_exists('values', $data)) {
@@ -211,14 +202,6 @@ final class CardRepository
         return (int) $statement->fetchColumn();
     }
 
-    public function countByGroup(int $groupId): int
-    {
-        $statement = $this->database->prepare('SELECT COUNT(*) FROM cards WHERE card_group_id = :group_id');
-        $statement->execute(['group_id' => $groupId]);
-
-        return (int) $statement->fetchColumn();
-    }
-
     /**
      * @param array<string, mixed> $row
      * @return array{
@@ -226,16 +209,12 @@ final class CardRepository
      *     name: string,
      *     templateId: int,
      *     templateName: string,
-     *     cardGroupId: int|null,
-     *     cardGroupName: string|null,
      *     previewUpdatedAt: string|null,
      *     updatedAt: string|null
      * }
      */
     public static function formatSummary(array $row): array
     {
-        $cardGroupId = $row['card_group_id'] ?? null;
-        $cardGroupName = $row['card_group_name'] ?? null;
         $previewUpdatedAt = $row['preview_updated_at'] ?? null;
 
         return [
@@ -243,8 +222,6 @@ final class CardRepository
             'name' => (string) $row['name'],
             'templateId' => (int) $row['template_id'],
             'templateName' => (string) $row['template_name'],
-            'cardGroupId' => $cardGroupId === null ? null : (int) $cardGroupId,
-            'cardGroupName' => is_string($cardGroupName) ? $cardGroupName : null,
             'previewUpdatedAt' => is_string($previewUpdatedAt) ? Timestamps::toIso($previewUpdatedAt) : null,
             'updatedAt' => Timestamps::toIso((string) $row['updated_at']),
         ];
@@ -256,7 +233,6 @@ final class CardRepository
      */
     public static function format(array $row): array
     {
-        $cardGroupId = $row['card_group_id'] ?? null;
         $values = json_decode((string) $row['values'], true);
         $iconChoices = json_decode((string) $row['icon_choices'], true);
         $textOverrides = json_decode((string) $row['text_overrides'], true);
@@ -266,7 +242,6 @@ final class CardRepository
             'id' => (int) $row['id'],
             'name' => (string) $row['name'],
             'templateId' => (int) $row['template_id'],
-            'cardGroupId' => $cardGroupId === null ? null : (int) $cardGroupId,
             'values' => is_array($values) ? $values : [],
             'iconChoices' => is_array($iconChoices) ? $iconChoices : [],
             'textOverrides' => is_array($textOverrides) ? self::formatTextOverrides($textOverrides) : [],

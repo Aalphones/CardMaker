@@ -4,10 +4,11 @@
 
 ## Kontext
 
-`get_state` und die `find_*`-Werkzeuge (Phase 3) brauchen Kurzfassungen von Kartengruppen,
-Templates und Karten, um Namensteil-Suche und Filterung anzubieten, ohne bei jedem Aufruf
-gegen die API zu laufen. Diese drei Listen kommen bereits einzeln über bestehende Routen
-(`GET /api/card-groups`, `GET /api/templates`, `GET /api/cards`).
+`get_state` und die `find_*`-Werkzeuge (Phase 3) brauchen Kurzfassungen von Templates und
+Karten, um Namensteil-Suche und Filterung anzubieten, ohne bei jedem Aufruf gegen die API
+zu laufen. Diese Listen kommen bereits einzeln über bestehende Routen (`GET /api/templates`,
+`GET /api/cards`). Ursprünglich waren es drei Listen mit den Kartengruppen; die sind mit
+ADR-029 entfallen.
 
 ## Optionen
 

@@ -1,7 +1,7 @@
 """Prozessweiter Zwischenspeicher für Auskunft (`/api/meta`) und Zustandsbild.
 
 Das Zustandsbild ist keine Backend-Route, sondern hier zusammengesetzt aus
-Kartengruppen, Templates und Karten (ADR-025) — drei Anfragen, die sonst bei jeder
+Templates und Karten (ADR-025) — zwei Anfragen, die sonst bei jeder
 Namenssuche erneut liefen.
 
 Deshalb muss **jedes Schreib-Werkzeug** :func:`invalidate` auslösen (ab Phase 4 über
@@ -27,12 +27,11 @@ def load_meta(client: Client, *, refresh: bool = False) -> dict:
 
 
 def load_state(client: Client, *, refresh: bool = False) -> dict:
-    """Zustandsbild aus Kartengruppen, Templates und Karten, beim ersten Zugriff geholt."""
+    """Zustandsbild aus Templates und Karten, beim ersten Zugriff geholt."""
     global _state_cache
 
     if refresh or _state_cache is None:
         _state_cache = {
-            "cardGroups": client.get_card_groups(),
             "templates": client.get_templates(),
             "cards": client.get_cards(),
         }

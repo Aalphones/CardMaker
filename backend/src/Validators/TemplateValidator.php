@@ -28,7 +28,7 @@ final class TemplateValidator
     }
 
     /**
-     * Nur übergebene Felder werden geprüft, gleiches Muster wie `CardGroupValidator`.
+     * Nur übergebene Felder werden geprüft, gleiches Muster wie `CardValidator`.
      * `layers` kommt beim Anlegen nie vor (ein neues Template startet immer leer) und geht
      * hier ungeprüft durch: die Ebenenprüfung braucht die Liste der hochgeladenen Schriften
      * aus der Datenbank und sitzt deshalb in `TemplateService::update()`, zusammen mit der
