@@ -25,15 +25,6 @@ den Pfad an `environment.apiBaseUrl` an, sonst kein eigenes Verhalten.
 | `post` | `/tokens` | `AccessTokenWithSecret` |
 | `delete` | `/tokens/{id}` | – |
 
-## Kartengruppen (`store/card-groups/card-groups.effects.ts`)
-
-| Aufruf | Endpunkt | Antworttyp |
-|---|---|---|
-| `get` | `/card-groups` | `CardGroupsListResponse` |
-| `post` | `/card-groups` | `CardGroup` |
-| `patch` | `/card-groups/{id}` | `CardGroup` |
-| `delete` | `/card-groups/{id}` | – |
-
 ## Bildvorrat (`store/assets/assets.effects.ts`)
 
 | Aufruf | Endpunkt | Antworttyp |
@@ -84,4 +75,4 @@ Canvas.
 `getBlob('/cards/{id}/images/{layerId}/file')` fürs Canvas.
 
 Die Liste wird nach Anlegen, Ändern und Duplizieren neu geholt: Ihre Kurzfassung enthält
-Template- und Gruppennamen, die keine Antwort einer Karten-Änderung mitliefert.
+den Templatenamen, den keine Antwort einer Karten-Änderung mitliefert.

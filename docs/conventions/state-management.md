@@ -66,7 +66,6 @@ die Effect-Regel.
 | Slice | Store-Typ | Grund |
 |---|---|---|
 | `auth` | Classic Store (außerhalb Facade-Pflicht) | Server-State, aber auth-spezifische Sonderrolle |
-| `card-groups` | Classic Store + Facade | Server-State |
 | `templates` | Classic Store + Facade | Server-State — Layer-Struktur lebt hier |
 | `fonts` | Classic Store + Facade | Server-State — Liste der hochgeladenen Schriften (die Dateien selbst nicht, siehe oben) |
 | `cards` | Classic Store + Facade | Server-State — Karteninstanzen |

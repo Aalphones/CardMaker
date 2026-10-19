@@ -6,9 +6,8 @@ frei erfinden.
 | Begriff | Bedeutung |
 |---|---|
 | **Template** | Beschreibt ausschließlich das Layout einer Karte: Kartenrahmen, Layer, Positionen, Schriftarten, Farben, Standardwerte, Datenquellen. Enthält nie konkrete Karteninhalte. |
-| **Karteninstanz** (Card Instance) | Eine konkrete Karte: Bild, Bildausschnitt, die ausgefüllten Textfelder des Templates, individuelle Schriftgrößen/-farben, optional eine Kartengruppe. Referenziert ein Template, ändert es nie. Gespeichert wird nur die Referenz + die Abweichungen, nicht das fertige Bild — jederzeit neu renderbar. Textfelder werden per Formular oder von Claude über MCP befüllt, nie automatisch aus einer Datenbank (ADR-011). |
-| **Kartengruppe** (Card Group) | Organisationseinheit für gespeicherte Karteninstanzen, z. B. eine „Spiderman-Serie" (gleiches Template, unterschiedliche Bilder/Texte). Dient nur dem Wiederfinden/Browsen, nicht dem Export — dafür ist das Druckprojekt zuständig. Eine Karte gehört höchstens einer Kartengruppe an. |
-| **Druckprojekt** (Print Project) | Sammlung beliebig vieler Karteninstanzen zum Exportieren, unabhängig von deren Kartengruppe. Export erzeugt daraus automatisch Druckbögen. |
+| **Karteninstanz** (Card Instance) | Eine konkrete Karte: Bild, Bildausschnitt, die ausgefüllten Textfelder des Templates, individuelle Schriftgrößen/-farben. Referenziert ein Template, ändert es nie. Gespeichert wird nur die Referenz + die Abweichungen, nicht das fertige Bild — jederzeit neu renderbar. Textfelder werden per Formular oder von Claude über MCP befüllt, nie automatisch aus einer Datenbank (ADR-011). |
+| **Druckprojekt** (Print Project) | Sammlung beliebig vieler Karteninstanzen zum Exportieren, unabhängig von deren Template. Export erzeugt daraus automatisch Druckbögen. |
 | **Druckbogen** (Print Sheet) | Eine A4-Seite mit 3×3 (9) Karten, erzeugt beim Export eines Druckprojekts. |
 | **Internes Canvas** | Fixes Koordinatensystem 630×880 Einheiten, auf dem jedes Template arbeitet. 10 Einheiten = 1 mm. DPI- und exportgrößen-unabhängig — beim Rendern auf die Zielauflösung skaliert. |
 | **Layer** | Eine Ebene der Karte. Zeichenreihenfolge (von unten nach oben): ImageLayer → ShapeLayer → IconLayer → FrameLayer → TextLayer. Im Template-Editor umsortierbar. |
@@ -32,6 +31,6 @@ frei erfinden.
 | **Anfasser** (Transform Handles) | Die Griffe am Rand einer ausgewählten Ebene im Vorschaubild, mit denen direkt gezogen, skaliert und gedreht wird (Konva-Transformer). Ein einzelner Knoten, der beim Auswählen zwischen Ebenen umgehängt wird — nicht einer pro Ebene. |
 | **Smartphone-Breite** | Fensterbreite bis 600 px (Mixin `bp.phone`, ADR-028). Ab hier ordnet sich die Oberfläche fürs Telefon an: Tab-Leiste, Reiter, Blätter, einspaltige Listen. |
 | **Touch-Gerät** | Gerät mit grobem Zeiger (`pointer: coarse`, Mixin `bp.touch`, in TypeScript `isCoarsePointer()`) — unabhängig von der Breite, also auch ein Tablet. Bestimmt nur die Größe der Tippflächen (mindestens 44 px), nie die Anordnung. |
-| **Tab-Leiste** | Die Navigationsleiste am unteren Rand auf Smartphone-Breite (Karten, Gruppen, Templates, Druck, Mehr); ersetzt dort die Seitenspalte. |
+| **Tab-Leiste** | Die Navigationsleiste am unteren Rand auf Smartphone-Breite (Karten, Templates, Druck, Mehr); ersetzt dort die Seitenspalte. |
 | **Blatt** (Bottom Sheet) | Eine Fläche, die von unten über den Inhalt fährt — das „Mehr"-Menü der Shell sowie Ebenen und Eigenschaften im Template-Editor auf Smartphone-Breite. |
 | **Arbeitskopie** | Der Bearbeitungszustand des Template-Editors (Ebenenliste, Auswahl, `dirty`-Flag) im Signal Store `template-editor.ts` — lebt nur während der Editor-Sitzung, wird erst beim Speichern in die echten Template-Daten übernommen. Verwerfen ohne Speichern verwirft nur die Arbeitskopie. |

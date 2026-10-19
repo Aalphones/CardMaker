@@ -64,6 +64,9 @@ Das Template bleibt dabei unverändert.
 
 ## Kartengruppe
 
+> **Überholt:** Kartengruppen sind entfallen, das Template ist die Gruppierung (ADR-029).
+> Dieser Abschnitt bleibt als Entwurfsstand stehen.
+
 Eine Kartengruppe fasst beliebig viele Karteninstanzen thematisch zusammen -- zum Beispiel
 eine "Spiderman-Serie", in der alle Karten dasselbe Template, aber unterschiedliche Bilder
 und Texte haben.

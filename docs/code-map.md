@@ -23,11 +23,10 @@ backend/src/Validators/<Feature>Validator.php
 | Feature | Kurzbeschreibung |
 |---|---|
 | `auth` | Login, Sitzungen und Zugriffstoken — beide als Zufallswerte in der Datenbank, kein JWT (ADR-008) |
-| `card-groups` | Kartengruppen — Organisationseinheit für gespeicherte Karten (z. B. „Spiderman-Serie"), keine Charakterverwaltung (ADR-011) |
 | `assets` | Bildvorrat — hochgeladene Rahmen-, Icon- und Artwork-Dateien, hinter der Anmeldung ausgeliefert (ADR-015). UI-Screen `features/assets/asset-library/`, Route `/assets`, Sidebar-Eintrag „Bildvorrat" |
 | `fonts` | Schriftvorrat — hochgeladene Schriftdateien (WOFF2/TTF/OTF, max. 2 MB), hinter der Anmeldung ausgeliefert. Der Name für CSS ist immer `cmfont-<Kennung>` und wird berechnet, nie gespeichert; der Wunschname des Nutzers ist reine Beschriftung. Backend und Speicher stehen, noch keine Oberfläche |
 | `templates` | Template-Editor: Layer-System, Konva-Canvas, Live-Vorschau. Backend, Speicher, Übersichtsliste, Kartenvorschau, Ebenenliste, Eigenschaftenspalte und direkte Bearbeitung im Bild (Anfasser zum Verschieben/Skalieren/Drehen) stehen — das Layout liegt als ein JSON-Datenblock in `templates.layers` (ADR-014), geprüft von `LayerValidator`, nicht von der Datenbank. Die Schrift einer Textebene (`font_family`) ist dabei entweder eine eingebaute Schrift oder `cmfont-<Kennung>` einer hochgeladenen — welche hochgeladenen es gibt, holt `TemplateService` einmal pro Speichervorgang und reicht es dem Prüfer durch. Eine Textebene kennt zusätzlich `font_bold`/`font_italic` (Wahrheitswerte, künstlich vom Browser gerechnet statt aus einer zweiten Schriftdatei geladen). Vorschaubild-Ablage steht (`TemplatePreviewController`/`TemplatePreviewService`, gemeinsamer Baustein `PreviewImageStorage`, Endpunkte `/api/templates/{id}/preview*`, ADR-021). Der Editor erzeugt das Bild nach jedem erfolgreichen Speichern selbst: `CardRenderer.renderPng()` zeichnet die Ebenen ohne Editor-Bühne in ein PNG fester Breite (Motor aus Meilenstein 4, kein `CardCanvas.exportPng()` mehr), `PreviewUploadService` lädt es hoch — schlägt das fehl, bleibt es bei einer Hinweismeldung. Meilenstein 2 ist abgeschlossen |
-| `cards` | Karteneditor: Karteninstanz erstellen/bearbeiten — Textfelder per Formular/MCP befüllen, Bild direkt an der Karte hochladen/zurechtschieben/zoomen, Schriftgröße/-farbe/Fett/Kursiv überschreiben, Kartengruppe zuordnen. Backend komplett: Kartendaten (`CardController`/`CardService`/`CardRepository`/`CardValidator`), Kartenbilder (`CardImageController`/`CardImageService`/`CardImageRepository`/`CardImageValidator`, eigener Ordner `backend/uploads/cards/`, ADR-017) und Vorschaubild-Ablage (`CardPreviewController`/`CardPreviewService`, derselbe `PreviewImageStorage`-Baustein wie bei Templates, Endpunkte `/api/cards/{id}/preview*`, ADR-021). Frontend komplett: Liste (`cards-list/`, mit Suche/Filter/Sortierung/Duplizieren/Löschen) und Editor (`card-editor/`, Formular + Live-Vorschau + Bild ziehen/zoomen). Meilenstein 3 ist abgeschlossen |
+| `cards` | Karteneditor: Karteninstanz erstellen/bearbeiten — Textfelder per Formular/MCP befüllen, Bild direkt an der Karte hochladen/zurechtschieben/zoomen, Schriftgröße/-farbe/Fett/Kursiv überschreiben. Backend komplett: Kartendaten (`CardController`/`CardService`/`CardRepository`/`CardValidator`), Kartenbilder (`CardImageController`/`CardImageService`/`CardImageRepository`/`CardImageValidator`, eigener Ordner `backend/uploads/cards/`, ADR-017) und Vorschaubild-Ablage (`CardPreviewController`/`CardPreviewService`, derselbe `PreviewImageStorage`-Baustein wie bei Templates, Endpunkte `/api/cards/{id}/preview*`, ADR-021). Frontend komplett: Liste (`cards-list/`, mit Suche/Filter/Sortierung/Duplizieren/Löschen) und Editor (`card-editor/`, Formular + Live-Vorschau + Bild ziehen/zoomen). Meilenstein 3 ist abgeschlossen |
 | `print-project` | Druckprojekt-Verwaltung (genau ein Projekt, ADR-024), Druckbogen-Export (PDF/PNG). Backend, Store/Route/Seitenspalten-Eintrag, Bildschirm (Positionsliste, Druckoptionen, „Drucken"-Knopf in der Kartenliste), Bogen-Geometrie/Vorschau, Export als PDF und PNG sowie der Schärfe-Hinweis vor dem Export stehen — Meilenstein 5 ist abgeschlossen |
 | `meta` | Nur Backend, kein Frontend: `MetaController`/`MetaService` liefern `GET /api/meta` — Enums/Grenzwerte der laufenden API aus den vorhandenen Validatoren/Services, als Schema-Quelle für den lokalen MCP-Server (Meilenstein 6) |
 | `prompts` | Reine Anzeigeseite unter `/prompts`: die ChatGPT-Bild-Prompts für Rahmen, Icons und Artwork in drei Reitern, je mit Kopieren-Knopf. Kein Backend, kein Store — die Texte stehen als Konstanten in `features/prompts/prompt-texts.ts` und müssen deckungsgleich zu `docs/design/prompts-chatgpt/` bleiben |
@@ -43,7 +42,7 @@ Bausteinklassen (Buttons, Felder, Karten, Tags, Dialog, Tabelle samt gestapelter
 die Karten** (nicht für die Oberfläche); die Dateien liegen in `frontend/public/fonts/`,
 Herkunft und Lizenz in `frontend/public/fonts/LIZENZ.md`.
 
-## Frontend-Layout (Kartengruppen seit Meilenstein 1, Template-Editor seit Meilenstein 2, Karteneditor seit Meilenstein 3)
+## Frontend-Layout (Template-Editor seit Meilenstein 2, Karteneditor seit Meilenstein 3)
 
 ```
 frontend/src/app/
@@ -59,12 +58,9 @@ frontend/src/app/
     auth/
       login/               ← Anmeldeseite
       tokens/tokens-page/  ← Zugriffstoken-Verwaltung (anlegen, auflisten, löschen)
-    card-groups/
-      card-groups-list/    ← Raster, Suchfeld, Leerzustand
-      card-groups-detail/  ← Formular Anlegen/Bearbeiten (Routen .../new, .../:id)
     cards/
       cards-list/          ← Route /cards: „Alle Karten" — Raster/Tabelle-Umschalter, Suche,
-                             Template-Filter, Gruppen-Chips, Sortierung, Kachel zeigt das
+                             Template-Chips (nur benutzte Templates), Sortierung, Kachel zeigt das
                              Vorschaubild (`shared/canvas/preview-image-loader.ts`). Je Karte ein
                              Herunterladen-Knopf (Raster: Icon, Tabelle: Text) — rendert über
                              `CardRenderSource` + `CardRenderer` ohne offenen Editor, Ladezustand
@@ -74,7 +70,7 @@ frontend/src/app/
       card-editor/         ← Routen /cards/new und /cards/:id: linke Formularspalte (Name,
                              Template-Auswahl, je Bildfläche ein Ablagefeld, je Textfeld ein
                              Block mit Größe/Farbe/Fett/Kursiv als Abweichung, Icon-Auswahl als
-                             Tags mit Vorschaubild, Kartengruppe, Fußzeile mit Abbrechen/„Als Bild
+                             Tags mit Vorschaubild, Fußzeile mit Abbrechen/„Als Bild
                              herunterladen"/Speichern) und rechts die mitlaufende Live-Vorschau
                              (dieselbe Zeichenfläche wie im Template-Editor, gefüttert aus
                              Formular + Entwurfsstand; auf Smartphone-Breite Reiter
@@ -245,7 +241,7 @@ frontend/src/app/
                            Linien-Punkte verschieben) — ADR-005, damit Meilenstein 4 (Drucken)
                            sie wiederverwendet. Einzige Ausnahme: `measure-text.ts`, die
                            Messbrücke zu `Konva.Text`
-  store/               ← NgRx Classic Store Slices (auth, card-groups, cards, templates, assets,
+  store/               ← NgRx Classic Store Slices (auth, cards, templates, assets,
                           fonts, tokens, print-project — Facade Pflicht pro Domain-Slice, `auth`
                           bislang ohne, da es keine eigene Domain-UI mit Zwischen-Zustand hat).
                           `cards` hält Kurzfassungen + die geöffnete Karte; die Bilddateien selbst
@@ -260,16 +256,16 @@ frontend/src/app/
                           Aufruf neu, `providers: [TemplateEditorStore]`), nicht `root`
   layout/
     shell/               ← App-Shell: Kopfzeile (Wortmarke, Konto-E-Mail, Zugriffstoken-Link,
-                           Abmelden) + Seitenspalte mit fünf Einträgen (Alle Karten,
-                           Kartengruppen, Templates, Bild-Prompts, Druckprojekte). „Druckprojekte"
+                           Abmelden) + Seitenspalte mit vier Einträgen (Alle Karten,
+                           Templates, Bild-Prompts, Druckprojekte). „Druckprojekte"
                            trägt eine Plakette mit der Gesamtzahl der Exemplare (0 → keine
                            Plakette), gespeist aus `PrintProjectFacade.totalQuantity`, deren
                            Stand die Shell selbst beim Start lädt. Auf Smartphone-Breite:
-                           Tab-Leiste unten (Karten, Gruppen, Templates, Druck, Mehr) und
+                           Tab-Leiste unten (Karten, Templates, Druck, Mehr) und
                            „Mehr"-Blatt mit Bildvorrat, Bild-Prompts, Zugriffstoken, Abmelden
 ```
 
-Smartphone-Breite (ADR-028): außer Shell, Kartenliste, Karteneditor und Template-Editor (oben jeweils beschrieben) passen sich die übrigen Seiten (Kartengruppen, Templates-Liste, Bildvorrat, Zugriffstoken, Bild-Prompts, Anmeldung, Druckprojekt) im eigenen Stylesheet an, die Token-Tabelle zusätzlich als `.table--stack`. Einzige Logik-Änderung dabei: `print-blob.ts` meldet auf Touch-Geräten `false`, das PDF wird dort heruntergeladen statt gedruckt.
+Smartphone-Breite (ADR-028): außer Shell, Kartenliste, Karteneditor und Template-Editor (oben jeweils beschrieben) passen sich die übrigen Seiten (Templates-Liste, Bildvorrat, Zugriffstoken, Bild-Prompts, Anmeldung, Druckprojekt) im eigenen Stylesheet an, die Token-Tabelle zusätzlich als `.table--stack`. Einzige Logik-Änderung dabei: `print-blob.ts` meldet auf Touch-Geräten `false`, das PDF wird dort heruntergeladen statt gedruckt.
 
 `admin/` aus der Tabelle oben existiert noch nicht — es entsteht erst mit einem Folgeplan.
 `print-project/` ist mit Meilenstein 5 vollständig (Bildschirm, Bogen-Vorschau, Export als

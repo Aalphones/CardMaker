@@ -3,8 +3,7 @@
 Ein reines Werkzeug zum Erstellen von Sammelkarten — keine Charakterverwaltung: Templates
 definieren das Layout einer Karte (Rahmen, Layer, Positionen, Datenquellen),
 Karteninstanzen füllen ein Template mit einem Bild und direkt eingegebenen Texten (per
-Formular oder über Claude via MCP), Kartengruppen organisieren gespeicherte Karten
-thematisch (z. B. eine „Spiderman-Serie"), Druckprojekte sammeln Karten und exportieren sie
+Formular oder über Claude via MCP), Druckprojekte sammeln Karten und exportieren sie
 als druckfertige Bögen (DIN A4, 3×3 Karten, PDF/PNG).
 
 Die Trennung von Layout und Inhalt bedeutet: Templates bleiben unverändert, Karten sind
@@ -97,5 +96,5 @@ Server-Logs werden dabei nie gelöscht.
 
 ## Status
 
-Meilenstein 1 (Grundgerüst: Anmeldung, Zugriffstoken, Kartengruppen) ist abgenommen und live
+Meilenstein 1 (Grundgerüst: Anmeldung, Zugriffstoken) ist abgenommen und live
 auf Strato. [`STATE.md`](STATE.md) zeigt auf die aktuell laufende Planung.

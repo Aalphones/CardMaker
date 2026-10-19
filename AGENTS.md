@@ -10,8 +10,8 @@
 
 Ein reines Werkzeug zum Erstellen von Sammelkarten — **keine Charakterverwaltung**
 (ADR-011): **Template** (Layout) + **Karteninstanz** (Inhalt, referenziert ein Template,
-Textfelder per Formular oder MCP befüllt) + **Kartengruppe** (Organisation gespeicherter
-Karten) + **Druckprojekt** (sammelt Karten, exportiert Druckbögen). Templates bleiben
+Textfelder per Formular oder MCP befüllt) + **Druckprojekt** (sammelt Karten, exportiert
+Druckbögen). Templates bleiben
 unverändert, Karten sind jederzeit neu renderbar. Eigenständige App, kein geteiltes Backend
 mit anderen Projekten (ADR-002).
 

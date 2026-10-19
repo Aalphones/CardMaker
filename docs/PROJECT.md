@@ -5,8 +5,7 @@
 CardMaker ist ein reines Werkzeug zum Erstellen von Sammelkarten: Templates (Layout)
 definieren Kartenrahmen, Layer und Datenquellen; Karteninstanzen (Inhalt) füllen ein
 Template mit einem Bild und direkt eingegebenen Texten — per Formular oder über den
-lokalen MCP-Server durch Claude; Kartengruppen organisieren gespeicherte Karten thematisch
-(z. B. eine „Spiderman-Serie"); Druckprojekte sammeln Karten und exportieren sie als
+lokalen MCP-Server durch Claude; Druckprojekte sammeln Karten und exportieren sie als
 Druckbögen. Die Trennung Template/Instanz/Druckprojekt ist das tragende Prinzip —
 Templates bleiben unverändert, Karten sind jederzeit neu renderbar.
 
@@ -20,8 +19,6 @@ Trading Cards) zu bauen, ohne für jeden Kartentyp neue Software zu schreiben.
 
 ## Scope
 
-- Kartengruppen-Verwaltung: gespeicherte Karten thematisch organisieren (z. B. eine
-  „Spiderman-Serie" — alle mit demselben Template, aber unterschiedlichen Bildern/Texten)
 - Template-Editor: Layer erstellen/anordnen (Image, Shape, Icon, Frame, Text), Live-Vorschau
 - Karteneditor: Template-Textfelder per Formular oder über MCP befüllen, Bild hochladen,
   verschieben/zoomen/zuschneiden, Schriftgröße/-farbe pro Karte überschreiben
@@ -29,7 +26,7 @@ Trading Cards) zu bauen, ohne für jeden Kartentyp neue Software zu schreiben.
   DPI-unabhängig
 - Rendering-Engine: Rendern einer Karte in Zielauflösung (Standard 300 DPI) im Browser über
   Konva (ADR-005)
-- Druckprojekte: Sammlung beliebig vieler Karten (unabhängig von deren Kartengruppe), Export
+- Druckprojekte: Sammlung beliebig vieler Karten (unabhängig von deren Template), Export
   als Druckbogen (DIN A4, 3×3 Karten), optional Schnittmarken/Beschnitt, Export als PDF/PNG
 - Login/Auth (JWT-Sessions + Personal Access Tokens für skripteten Zugriff)
 - Lokaler MCP-Server (`mcp/`) für Assistant-Tool-Zugriff auf die API — läuft nur lokal, nie
@@ -97,8 +94,8 @@ Kompositing, kein Imagick-Verfügbarkeitscheck auf Strato nötig.
 
 ## Meilensteine
 
-1. **Grundgerüst** — Auth (JWT + PAT), Kartengruppen-Verwaltung als erster kompletter
-   Durchstich DB→Backend→Store→UI (Backend-CRUD + Frontend) — **erledigt** (2026-08-03),
+1. **Grundgerüst** — Auth (JWT + PAT), Kartengruppen-Verwaltung (später entfernt, ADR-029) als erster
+   kompletter Durchstich DB→Backend→Store→UI (Backend-CRUD + Frontend) — **erledigt** (2026-08-03),
    siehe `docs/archive/2026-08/2026-08-01_fundament-und-grundgeruest/`
 2. **Template-Editor** — Layer-System (Image/Shape/Icon/Frame/Text), Konva-Canvas mit
    Live-Vorschau, Layerliste (erstellen/löschen/duplizieren/umbenennen/Reihenfolge). Das
@@ -119,7 +116,7 @@ Kompositing, kein Imagick-Verfügbarkeitscheck auf Strato nötig.
 
 3. **Karteneditor** — Karteninstanz erstellen/bearbeiten: Template-Textfelder per Formular
    befüllen, Bild hochladen/verschieben/zoomen/zuschneiden, Schriftgröße/-farbe überschreiben,
-   Auto-Shrink, Zuordnung zu einer Kartengruppe. **Erledigt** (2026-08-12), siehe
+   Auto-Shrink. **Erledigt** (2026-08-12), siehe
    `docs/archive/2026-08/2026-08-10_karteneditor/`
 4. **Rendering-Engine** — Rendern einer Karte in Zielauflösung (300 DPI) im Browser (ADR-005),
    Render-Reihenfolge Image→Shape→Icon→Frame→Text. **Erledigt** (2026-08-13), siehe

@@ -1,5 +1,5 @@
 # STATE
 
 **Aktiver Plan:** `docs/planning/2026-10-19_kartengruppen-entfernen.md`
-**Phase:** 1/2 — Backend + MCP (complete, committet); Phase 2 — Frontend + Doku (offen)
-**Nächster Schritt:** Phase 2 abarbeiten (Frontend-Karten-Gruppen raus, Template-Chips + Sortierung „Template", Docs). Danach Smoke-Checkliste an Sascha.
+**Phase:** 2/2 — Frontend + Doku (fast fertig, ungecommittet; `ng build` grün)
+**Nächster Schritt:** Ordner `frontend/src/app/features/card-groups/` und `frontend/src/app/store/card-groups/` löschen (Löschung wurde vom Berechtigungs-Check blockiert, Freigabe nötig), dann Grep-AK prüfen, committen, Smoke-Checkliste an Sascha.
