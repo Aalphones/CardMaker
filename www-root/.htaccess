@@ -3,7 +3,7 @@
 #   /api/      CardMaker (API-Bruecke)
 #   /scanner/  CamScanner
 # Jede hat einen eigenen Ordner mit eigener .htaccess; diese Datei regelt nur, was davor passiert.
-# Hochgeladen wird sie von CardMakers deploy.cmd (REMOTE_ROOT_PATH).
+# Wird nicht mehr hochgeladen: Zustaendigkeit bei DISPATCH (web-root/.htaccess, DISPATCH ADR-003).
 Options -Indexes
 
 RewriteEngine On

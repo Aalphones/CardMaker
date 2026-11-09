@@ -40,3 +40,7 @@ www/                  ← Webroot der Domain, einziger SFTP-Zugang
 - Alte Adressen wie `quantum-canvas.de/<Unterseite>` gibt es nicht mehr; nur `/` leitet weiter.
 - Hochgeladene Bilder und Schriften unter `backend/uploads/`, die nur auf dem alten Server lagen,
   sind mit dem Ordner `cardMaker/` verloren, sofern keine Sicherung existiert.
+
+## Nachtrag (2026-11-09)
+
+Die Wurzel-`.htaccess` wird nicht mehr von CardMakers `deploy.cmd` hochgeladen. Zuständig ist DISPATCH (`web-root/.htaccess`, DISPATCH ADR-003), das auf der Wurzel von `quantum-canvas.de` liegt; `/` leitet dort nicht mehr nach `/card/` weiter. `www-root/.htaccess` bleibt nur als Referenz im Repo. `REMOTE_ROOT_PATH` darf in CardMakers `deploy.env` nicht gesetzt werden, sonst würde die Wurzel von DISPATCH überschrieben.
